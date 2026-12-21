@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FechaYA - Sellado Postal & Fecha Cierta</title>
     <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700&family=Special+Elite&display=swap" rel="stylesheet">
-    <!-- Librería para generar QR -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- Librería PDF.js para leer PDFs enviados por WhatsApp -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
         :root {
@@ -248,12 +246,10 @@
         <div class="form-group">
             <label>1. Elegí cómo cargar el documento:</label>
             <div class="upload-buttons">
-                <!-- SIN capture: abre galería, WhatsApp, descargas y PDFs -->
                 <label class="upload-btn">
                     📁 SUBIR FOTO / PDF / WHATSAPP
                     <input type="file" id="inputArchivo" accept="image/*,application/pdf">
                 </label>
-                <!-- CON capture: abre la cámara directo -->
                 <label class="upload-btn cam">
                     📷 SACAR FOTO AHORA
                     <input type="file" id="inputCamara" accept="image/*" capture="environment">
@@ -300,7 +296,6 @@
     <canvas id="canvasSello"></canvas>
 
     <script>
-        // Configurar worker de PDF.js
         if (window.pdfjsLib) {
             pdfjsLib.GlobalWorkerOptions.workerSrc =
                 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -313,59 +308,13 @@
             archivoActual = file;
             const tipo = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf') ? 'PDF' : 'Imagen';
             document.getElementById('archivoInfo').textContent =
-                `✅ ${tipo} cargado: ${file.name} (${formatearPeso(file.size)})`;
-        }
-
-        document.getElementById('inputArchivo').addEventListener('change', (e) => registrarArchivo(e.target.files[0]));
-        document.getElementById('inputCamara').addEventListener('change', (e) => registrarArchivo(e.target.files[0]));
-
-        async function obtenerInfoDispositivo() {
-            const ua = navigator.userAgent;
-            let modelo = "No especificado por el navegador";
-            let plataforma = navigator.platform || "Desconocida";
-
-            if (navigator.userAgentData) {
-                try {
-                    const data = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
-                    plataforma = `${data.platform} ${data.platformVersion || ''}`.trim();
-                    if (data.model) modelo = data.model;
-                } catch (e) {}
-            } else {
-                if (/iPhone/i.test(ua)) plataforma = "iOS (iPhone - modelo oculto por Apple)";
-                else if (/iPad/i.test(ua)) plataforma = "iPadOS";
-                else if (/Android/i.test(ua)) {
-                    const match = ua.match(/Android\s+([0-9.]+);\s*([^;)]+)/);
-                    if (match) {
-                        plataforma = `Android ${match[1]}`;
+                `✅ ${tipo} cargado:${file.name} (${formatearPeso(file.size)})`; }  document.getElementById('inputArchivo').addEventListener('change', (e) => registrarArchivo(e.target.files[0])); document.getElementById('inputCamara').addEventListener('change', (e) => registrarArchivo(e.target.files[0]));  async function obtenerInfoDispositivo() { const ua = navigator.userAgent; let modelo = "No especificado por el navegador"; let plataforma = navigator.platform \vert{}\vert{} "Desconocida";  if (navigator.userAgentData) { try { const data = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']); plataforma = `${data.platform} ${data.platformVersion \vert{}\vert{} ''}`.trim(); if (data.model) modelo = data.model; } catch (e) {} } else { if (/iPhone/i.test(ua)) plataforma = "iOS (iPhone - modelo oculto por Apple)"; else if (/iPad/i.test(ua)) plataforma = "iPadOS"; else if (/Android/i.test(ua)) { const match = ua.match(/Android\s+([0-9.]+);\s*([^;)]+)/); if (match) { plataforma = `Android ${match[1]}`;
                         modelo = match[2].trim();
                     }
                 }
             }
 
-            const resolucion = `${window.screen.width}x${window.screen.height} (DPR ${window.devicePixelRatio || 1})`;
-            return { plataforma, modelo, resolucion, ua };
-        }
-
-        (async () => {
-            const dev = await obtenerInfoDispositivo();
-            document.getElementById('prevDevice').textContent = `${dev.plataforma} | Modelo: ${dev.modelo}`;
-        })();
-
-        function obtenerGPS() {
-            return new Promise((resolve) => {
-                if (!navigator.geolocation) {
-                    resolve({ ok: false, texto: "GPS no soportado por el navegador" });
-                    return;
-                }
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => {
-                        const c = pos.coords;
-                        resolve({
-                            ok: true,
-                            lat: c.latitude.toFixed(6),
-                            lon: c.longitude.toFixed(6),
-                            acc: Math.round(c.accuracy),
-                            texto: `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)} (±${Math.round(c.accuracy)}m)`
+            const resolucion = `${window.screen.width}x${window.screen.height} (DPR ${window.devicePixelRatio \vert{}\vert{} 1})`; return { plataforma, modelo, resolucion, ua }; }  (async () => { const dev = await obtenerInfoDispositivo(); document.getElementById('prevDevice').textContent = `${dev.plataforma} | Modelo: ${dev.modelo}`; })();  function obtenerGPS() { return new Promise((resolve) => { if (!navigator.geolocation) { resolve({ ok: false, texto: "GPS no soportado por el navegador" }); return; } navigator.geolocation.getCurrentPosition( (pos) => { const c = pos.coords; resolve({ ok: true, lat: c.latitude.toFixed(6), lon: c.longitude.toFixed(6), acc: Math.round(c.accuracy), texto: `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)} (±${Math.round(c.accuracy)}m)`
                         });
                     },
                     (err) => {
@@ -384,113 +333,7 @@
         }
 
         function formatearPeso(bytes) {
-            if (bytes < 1024) return `${bytes} B`;
-            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB (${bytes} B)`;
-            return `${(bytes / (1024 * 1024)).toFixed(2)} MB (${bytes} B)`;
-        }
-
-        function cargarEstampilla() {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.crossOrigin = "anonymous";
-                img.onload = () => resolve(img);
-                img.onerror = () => resolve(null);
-                img.src = "./fechaya.jpg"; // Tu estampilla real en la misma carpeta del repo
-            });
-        }
-
-        async function cargarDocumentoACanvas(file) {
-            const esPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-            if (esPdf) {
-                const buffer = await file.arrayBuffer();
-                const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-                const page = await pdf.getPage(1);
-                const viewport = page.getViewport({ scale: 2.0 });
-                const tempCanvas = document.createElement('canvas');
-                tempCanvas.width = viewport.width;
-                tempCanvas.height = viewport.height;
-                await page.render({ canvasContext: tempCanvas.getContext('2d'), viewport }).promise;
-                return tempCanvas;
-            } else {
-                return new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        const img = new Image();
-                        img.onload = () => resolve(img);
-                        img.onerror = reject;
-                        img.src = e.target.result;
-                    };
-                    reader.onerror = reject;
-                    reader.readAsDataURL(file);
-                });
-            }
-        }
-
-        function generarCanvasQR(texto, size = 200) {
-            return new Promise((resolve, reject) => {
-                if (typeof QRCode === 'undefined') {
-                    reject(new Error('Librería QRCode no cargada'));
-                    return;
-                }
-                const host = document.createElement('div');
-                host.style.position = 'fixed';
-                host.style.left = '-9999px';
-                document.body.appendChild(host);
-
-                new QRCode(host, {
-                    text: texto,
-                    width: size,
-                    height: size,
-                    correctLevel: QRCode.CorrectLevel.M
-                });
-
-                setTimeout(() => {
-                    const canvas = host.querySelector('canvas');
-                    const img = host.querySelector('img');
-                    const cleanup = () => host.remove();
-
-                    const out = document.createElement('canvas');
-                    out.width = size;
-                    out.height = size;
-                    const octx = out.getContext('2d');
-
-                    if (canvas) {
-                        octx.drawImage(canvas, 0, 0, size, size);
-                        cleanup();
-                        resolve(out);
-                    } else if (img && img.complete) {
-                        octx.drawImage(img, 0, 0, size, size);
-                        cleanup();
-                        resolve(out);
-                    } else {
-                        cleanup();
-                        reject(new Error('No se pudo renderizar el QR'));
-                    }
-                }, 60);
-            });
-        }
-
-        function dibujarMatasellos(ctx, x, y, radio, color, fechaCorta, horaMs, codigoCorto) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(-0.15);
-
-            ctx.strokeStyle = color;
-            ctx.fillStyle = color;
-
-            ctx.lineWidth = Math.max(3, radio * 0.045);
-            ctx.beginPath();
-            ctx.arc(0, 0, radio, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.lineWidth = Math.max(1.5, radio * 0.018);
-            ctx.beginPath();
-            ctx.arc(0, 0, radio * 0.84, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.font = `bold ${Math.round(radio * 0.19)}px 'Special Elite', 'Share Tech Mono', serif`;
+            if (bytes < 1024) return `${bytes} B`; if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB (${bytes} B)`; return `${(bytes / (1024 * 1024)).toFixed(2)} MB (${bytes} B)`; }  // Carga automática de fechaya.jpeg (y respaldo por .jpg o .png) function cargarEstampilla() { const rutas = ["./fechaya.jpeg", "./fechaya.jpg", "./fechaya.png"]; return new Promise((resolve) => { let idx = 0; const intentar = () => { if (idx >= rutas.length) return resolve(null); const img = new Image(); img.crossOrigin = "anonymous"; img.onload = () => resolve(img); img.onerror = () => { idx += 1; intentar(); }; img.src = rutas[idx]; }; intentar(); }); }  async function cargarDocumentoACanvas(file) { const esPdf = file.type === 'application/pdf' \vert{}\vert{} file.name.toLowerCase().endsWith('.pdf'); if (esPdf) { const buffer = await file.arrayBuffer(); const pdf = await pdfjsLib.getDocument({ data: buffer }).promise; const page = await pdf.getPage(1); const viewport = page.getViewport({ scale: 2.0 }); const tempCanvas = document.createElement('canvas'); tempCanvas.width = viewport.width; tempCanvas.height = viewport.height; await page.render({ canvasContext: tempCanvas.getContext('2d'), viewport }).promise; return tempCanvas; } else { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = (e) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = e.target.result; }; reader.onerror = reject; reader.readAsDataURL(file); }); } }  function generarCanvasQR(texto, size = 200) { return new Promise((resolve, reject) => { if (typeof QRCode === 'undefined') { reject(new Error('Librería QRCode no cargada')); return; } const host = document.createElement('div'); host.style.position = 'fixed'; host.style.left = '-9999px'; document.body.appendChild(host);  new QRCode(host, { text: texto, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });  setTimeout(() => { const canvas = host.querySelector('canvas'); const img = host.querySelector('img'); const cleanup = () => host.remove();  const out = document.createElement('canvas'); out.width = size; out.height = size; const octx = out.getContext('2d');  if (canvas) { octx.drawImage(canvas, 0, 0, size, size); cleanup(); resolve(out); } else if (img && img.complete) { octx.drawImage(img, 0, 0, size, size); cleanup(); resolve(out); } else { cleanup(); reject(new Error('No se pudo renderizar el QR')); } }, 60); }); }  function dibujarMatasellos(ctx, x, y, radio, color, fechaCorta, horaMs, codigoCorto) { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.15);  ctx.strokeStyle = color; ctx.fillStyle = color;  ctx.lineWidth = Math.max(3, radio * 0.045); ctx.beginPath(); ctx.arc(0, 0, radio, 0, Math.PI * 2); ctx.stroke();  ctx.lineWidth = Math.max(1.5, radio * 0.018); ctx.beginPath(); ctx.arc(0, 0, radio * 0.84, 0, Math.PI * 2); ctx.stroke();  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `bold ${Math.round(radio * 0.19)}px 'Special Elite', 'Share Tech Mono', serif`;
             ctx.fillText("FECHAYA", 0, -radio * 0.42);
 
             ctx.font = `bold ${Math.round(radio * 0.19)}px 'Share Tech Mono', monospace`;
@@ -540,211 +383,33 @@
                 const localMs = ahora.toLocaleString('es-AR', {
                     day: '2-digit', month: '2-digit', year: 'numeric',
                     hour: '2-digit', minute: '2-digit', second: '2-digit'
-                }) + `.${String(ahora.getMilliseconds()).padStart(3, '0')} ms`;
-                const fechaCorta = ahora.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-                const horaMs = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}:${String(ahora.getSeconds()).padStart(2, '0')}.${String(ahora.getMilliseconds()).padStart(3, '0')}`;
-
-                const [hashReal, dev, gps, docVisual, estampillaImg] = await Promise.all([
-                    calcularSHA256(file),
-                    obtenerInfoDispositivo(),
-                    obtenerGPS(),
-                    cargarDocumentoACanvas(file),
-                    cargarEstampilla()
-                ]);
-
-                document.getElementById('prevGps').textContent = gps.texto;
-
-                const canvas = document.getElementById('canvasSello');
-                const ctx = canvas.getContext('2d');
-
-                const maxW = 1600;
-                const srcW = docVisual.width;
-                const srcH = docVisual.height;
-                const scale = srcW > maxW ? (maxW / srcW) : 1;
-                const docW = Math.max(900, Math.round(srcW * scale));
-                const docH = Math.round(srcH * scale);
-
-                const padX = 28;
-                const qrSize = Math.min(220, Math.max(135, Math.round(docW * 0.135)));
-                const qrBoxPad = 12;
-                const qrTotal = qrSize + qrBoxPad * 2;
-                const footerH = Math.max(270, qrTotal + 56);
-
-                canvas.width = docW;
-                canvas.height = docH + footerH;
-
-                // 1. Documento principal grande y legible
-                ctx.fillStyle = "#ffffff";
-                ctx.fillRect(0, 0, docW, docH);
-                ctx.drawImage(docVisual, 0, 0, docW, docH);
-
-                // 2. Estampilla REAL fechaya.jpg (derecha, sin inclinación) + matasellos dinámico
-                if (estampillaImg) {
-                    const estW = Math.min(220, Math.max(140, Math.round(docW * 0.16)));
-                    const estH = Math.round(estW * (estampillaImg.height / estampillaImg.width));
-                    const estX = docW - estW - 24;
-                    const estY = 24;
-
-                    ctx.save();
-                    ctx.shadowColor = "rgba(0,0,0,0.35)";
-                    ctx.shadowBlur = 10;
-                    ctx.drawImage(estampillaImg, estX, estY, estW, estH);
-                    ctx.restore();
-
-                    // Matasellos dinámico con la fecha/hora exacta mordiendo la esquina de la estampilla
-                    dibujarMatasellos(
-                        ctx,
-                        estX + Math.round(estW * 0.15),
-                        estY + estH - Math.round(estH * 0.15),
-                        Math.round(estW * 0.36),
-                        colorSello,
-                        fechaCorta,
-                        horaMs,
-                        hashReal.slice(0, 8)
-                    );
-                } else {
-                    const radioSello = Math.min(130, Math.max(85, Math.round(docW * 0.095)));
-                    dibujarMatasellos(
-                        ctx,
-                        docW - radioSello - 28,
-                        radioSello + 28,
-                        radioSello,
-                        colorSello,
-                        fechaCorta,
-                        horaMs,
-                        hashReal.slice(0, 8)
-                    );
-                }
-
-                // 3. Banda inferior técnica
-                ctx.fillStyle = "#050814";
-                ctx.fillRect(0, docH, docW, footerH);
-
-                ctx.strokeStyle = "#00f3ff";
-                ctx.lineWidth = 4;
-                ctx.beginPath();
-                ctx.moveTo(0, docH);
-                ctx.lineTo(docW, docH);
-                ctx.stroke();
-
-                // 4. QR de auditoría
-                const qrBoxX = docW - qrTotal - padX;
-                const qrBoxY = docH + Math.round((footerH - qrTotal) / 2);
-
-                const payloadQR = gps.ok
-                    ? `FECHAYA|UTC:${isoMs}|SHA256:${hashReal.slice(0, 24)}|BYTES:${file.size}|MAP:https://maps.google.com/?q=${gps.lat},${gps.lon}`
-                    : `FECHAYA|UTC:${isoMs}|SHA256:${hashReal.slice(0, 24)}|BYTES:${file.size}`;
-
-                let qrCanvas = null;
-                try {
-                    qrCanvas = await generarCanvasQR(payloadQR, qrSize);
-                } catch (err) {
-                    console.warn(err);
-                }
-
-                ctx.fillStyle = "#ffffff";
-                ctx.fillRect(qrBoxX, qrBoxY, qrTotal, qrTotal);
-                if (qrCanvas) {
-                    ctx.drawImage(qrCanvas, qrBoxX + qrBoxPad, qrBoxY + qrBoxPad, qrSize, qrSize);
-                }
-                ctx.fillStyle = "#050814";
-                ctx.font = "bold 12px 'Share Tech Mono', monospace";
-                ctx.textAlign = "center";
-                ctx.fillText("QR AUDITORÍA", qrBoxX + qrTotal / 2, qrBoxY + qrTotal - 3);
-
-                // 5. Textos de auditoría acotados al ancho libre
-                const textMaxW = Math.max(240, qrBoxX - padX - 24);
-                const fSize = Math.max(15, Math.min(24, Math.round(docW * 0.0155)));
-                const lineGap = Math.round((footerH - 44) / 7);
-                let lineY = docH + 28;
-
-                ctx.textAlign = "left";
-                ctx.textBaseline = "middle";
-
-                ctx.fillStyle = "#f5c451";
-                ctx.font = `bold ${fSize + 2}px 'Share Tech Mono', monospace`;
-                dibujarTextoAjustado(ctx, `FECHAYA | TIMBRADO PREVIO: ${titulo.toUpperCase()}`, padX, lineY, textMaxW);
-
-                ctx.font = `${fSize}px 'Share Tech Mono', monospace`;
+                }) + `.${String(ahora.getMilliseconds()).padStart(3, '0')} ms`; const fechaCorta = ahora.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }); const horaMs = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}:${String(ahora.getSeconds()).padStart(2, '0')}.${String(ahora.getMilliseconds()).padStart(3, '0')}`;  const [hashReal, dev, gps, docVisual, estampillaImg] = await Promise.all([ calcularSHA256(file), obtenerInfoDispositivo(), obtenerGPS(), cargarDocumentoACanvas(file), cargarEstampilla() ]);  document.getElementById('prevGps').textContent = gps.texto;  const canvas = document.getElementById('canvasSello'); const ctx = canvas.getContext('2d');  const maxW = 1600; const srcW = docVisual.width; const srcH = docVisual.height; const scale = srcW > maxW ? (maxW / srcW) : 1; const docW = Math.max(900, Math.round(srcW * scale)); const docH = Math.round(srcH * scale);  const padX = 28; const qrSize = Math.min(220, Math.max(135, Math.round(docW * 0.135))); const qrBoxPad = 12; const qrTotal = qrSize + qrBoxPad * 2; const footerH = Math.max(270, qrTotal + 56);  canvas.width = docW; canvas.height = docH + footerH;  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, docW, docH); ctx.drawImage(docVisual, 0, 0, docW, docH);  if (estampillaImg) { const estW = Math.min(220, Math.max(140, Math.round(docW * 0.16))); const estH = Math.round(estW * (estampillaImg.height / estampillaImg.width)); const estX = docW - estW - 24; const estY = 24;  ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 10; ctx.drawImage(estampillaImg, estX, estY, estW, estH); ctx.restore();  dibujarMatasellos( ctx, estX + Math.round(estW * 0.15), estY + estH - Math.round(estH * 0.15), Math.round(estW * 0.36), colorSello, fechaCorta, horaMs, hashReal.slice(0, 8) ); } else { const radioSello = Math.min(130, Math.max(85, Math.round(docW * 0.095))); dibujarMatasellos( ctx, docW - radioSello - 28, radioSello + 28, radioSello, colorSello, fechaCorta, horaMs, hashReal.slice(0, 8) ); }  ctx.fillStyle = "#050814"; ctx.fillRect(0, docH, docW, footerH);  ctx.strokeStyle = "#00f3ff"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, docH); ctx.lineTo(docW, docH); ctx.stroke();  const qrBoxX = docW - qrTotal - padX; const qrBoxY = docH + Math.round((footerH - qrTotal) / 2);  const payloadQR = gps.ok ? `FECHAYA\vert{}UTC:${isoMs}|SHA256:${hashReal.slice(0, 24)}\vert{}BYTES:${file.size}|MAP:https://maps.google.com/?q=${gps.lat},${gps.lon}`
+                    : `FECHAYA|UTC:${isoMs}\vert{}SHA256:${hashReal.slice(0, 24)}|BYTES:${file.size}`;  let qrCanvas = null; try { qrCanvas = await generarCanvasQR(payloadQR, qrSize); } catch (err) { console.warn(err); }  ctx.fillStyle = "#ffffff"; ctx.fillRect(qrBoxX, qrBoxY, qrTotal, qrTotal); if (qrCanvas) { ctx.drawImage(qrCanvas, qrBoxX + qrBoxPad, qrBoxY + qrBoxPad, qrSize, qrSize); } ctx.fillStyle = "#050814"; ctx.font = "bold 12px 'Share Tech Mono', monospace"; ctx.textAlign = "center"; ctx.fillText("QR AUDITORÍA", qrBoxX + qrTotal / 2, qrBoxY + qrTotal - 3);  const textMaxW = Math.max(240, qrBoxX - padX - 24); const fSize = Math.max(15, Math.min(24, Math.round(docW * 0.0155))); const lineGap = Math.round((footerH - 44) / 7); let lineY = docH + 28;  ctx.textAlign = "left"; ctx.textBaseline = "middle";  ctx.fillStyle = "#f5c451"; ctx.font = `bold ${fSize + 2}px 'Share Tech Mono', monospace`;
+                dibujarTextoAjustado(ctx, `FECHAYA | TIMBRADO PREVIO: ${titulo.toUpperCase()}`, padX, lineY, textMaxW);  ctx.font = `${fSize}px 'Share Tech Mono', monospace`;
                 ctx.fillStyle = "#00f3ff";
                 lineY += lineGap;
-                dibujarTextoAjustado(ctx, `TIEMPO LOCAL : ${localMs}  |  UTC: ${isoMs}`, padX, lineY, textMaxW);
-
-                lineY += lineGap;
-                ctx.fillStyle = "#ffffff";
-                dibujarTextoAjustado(ctx, `SHA-256 REAL : ${hashReal}`, padX, lineY, textMaxW);
+                dibujarTextoAjustado(ctx, `TIEMPO LOCAL : ${localMs}  |  UTC: ${isoMs}`, padX, lineY, textMaxW);  lineY += lineGap; ctx.fillStyle = "#ffffff"; dibujarTextoAjustado(ctx, `SHA-256 REAL : ${hashReal}`, padX, lineY, textMaxW);
 
                 lineY += lineGap;
                 ctx.fillStyle = "#94a3b8";
-                dibujarTextoAjustado(ctx, `ARCHIVO      : ${file.name}  |  PESO: ${formatearPeso(file.size)}`, padX, lineY, textMaxW);
+                dibujarTextoAjustado(ctx, `ARCHIVO      : ${file.name}  \vert{}  PESO:${formatearPeso(file.size)}`, padX, lineY, textMaxW);
 
                 lineY += lineGap;
-                dibujarTextoAjustado(ctx, `DISPOSITIVO  : ${dev.plataforma} | Modelo: ${dev.modelo} | Pant: ${dev.resolucion}`, padX, lineY, textMaxW);
-
-                lineY += lineGap;
-                ctx.fillStyle = gps.ok ? "#4ade80" : "#fb7185";
-                dibujarTextoAjustado(ctx, `GPS / SAT.   : ${gps.texto} | Partes: ${partes}`, padX, lineY, textMaxW);
-
-                lineY += lineGap;
-                ctx.fillStyle = "#f5c451";
-                ctx.font = `${Math.max(13, fSize - 2)}px 'Share Tech Mono', monospace`;
+                dibujarTextoAjustado(ctx, `DISPOSITIVO  : ${dev.plataforma} \vert{} Modelo:${dev.modelo} | Pant: ${dev.resolucion}`, padX, lineY, textMaxW);  lineY += lineGap; ctx.fillStyle = gps.ok ? "#4ade80" : "#fb7185"; dibujarTextoAjustado(ctx, `GPS / SAT.   : ${gps.texto} | Partes: ${partes}`, padX, lineY, textMaxW);  lineY += lineGap; ctx.fillStyle = "#f5c451"; ctx.font = `${Math.max(13, fSize - 2)}px 'Share Tech Mono', monospace`;
                 dibujarTextoAjustado(ctx, `* Respaldo técnico de fecha cierta. Concurra al Escribano Público.`, padX, lineY, textMaxW);
 
-                // 6. Salida PNG y acta TXT
                 const dataUrl = canvas.toDataURL("image/png");
                 const timestampFile = Date.now();
                 const nombrePng = `fechaya-sellado-${timestampFile}.png`;
 
                 const reporteTxt = [
                     `=== COMPROBANTE DE TIMBRADO TÉCNICO - FECHAYA ===`,
-                    `Documento       : ${titulo}`,
-                    `Partes          : ${partes}`,
+                    `Documento       : ${titulo}`, `Partes          : ${partes}`,
                     `Fecha/Hora Local: ${localMs}`,
-                    `Fecha/Hora UTC  : ${isoMs}`,
-                    `SHA-256 Original: ${hashReal}`,
+                    `Fecha/Hora UTC  : ${isoMs}`, `SHA-256 Original: ${hashReal}`,
                     `Payload QR      : ${payloadQR}`,
                     `Archivo Original: ${file.name}`,
                     `Peso Original   : ${formatearPeso(file.size)}`,
                     `Tipo MIME       : ${file.type || 'desconocido'}`,
-                    `Dispositivo     : ${dev.plataforma} | Modelo: ${dev.modelo}`,
-                    `Resolución      : ${dev.resolucion}`,
-                    `User-Agent      : ${dev.ua}`,
-                    `GPS / Satélite  : ${gps.texto}`,
-                    `Nota Legal      : Evidencia técnica complementaria. Concurra al Escribano Público.`
-                ].join('\n');
-
-                const txtBlob = new Blob([reporteTxt], { type: 'text/plain;charset=utf-8' });
-                const txtUrl = URL.createObjectURL(txtBlob);
-
-                const card = document.createElement('div');
-                card.className = 'doc-card';
-                card.innerHTML = `
-                    <div class="doc-img-wrap">
-                        <img src="${dataUrl}" alt="${titulo}">
-                    </div>
-                    <div class="meta-box">
-                        <strong>📄 ${titulo}</strong><br>
-                        <strong>⏱️ Tiempo:</strong> ${localMs}<br>
-                        <strong>🔒 SHA-256:</strong> ${hashReal}<br>
-                        <strong>📦 Peso:</strong> ${formatearPeso(file.size)}<br>
-                        <strong>📱 Equipo:</strong> ${dev.plataforma} (${dev.modelo})<br>
-                        <strong>🛰️ GPS:</strong> ${gps.texto}
-                    </div>
-                    <div class="actions">
-                        <a href="${dataUrl}" download="${nombrePng}" class="btn">📥 Descargar Sellado</a>
-                        <a href="${txtUrl}" download="auditoria-${timestampFile}.txt" class="btn btn-secondary">🧾 Bajar Acta .TXT</a>
-                    </div>
-                `;
-
-                document.getElementById('documentosGrid').prepend(card);
-            } catch (err) {
-                console.error(err);
-                alert("Hubo un error al procesar el archivo: " + err.message);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = "📮 Estampar FechaYA y Fijar Documento";
-            }
-        });
-    </script>
-</body>
-</html>
+                    `Dispositivo     : ${dev.plataforma} \vert{} Modelo:${dev.modelo}`,
+                    `Resolución      : ${dev.resolucion}`, `User-Agent      : ${dev
